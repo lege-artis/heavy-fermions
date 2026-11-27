@@ -1,0 +1,14 @@
+[project]
+name = "heavy-fermions"
+version = "0.1.0"
+description = "Heavy-fermion model ladder from toy clusters upward: Python reference oracle, Fortran and Pascal implementations, golden vectors, three documentation tiers."
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "scipy>=1.11", "pyyaml>=6.0", "matplotlib>=3.8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long runs; deselect with -m 'not slow'"]

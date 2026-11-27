@@ -1,0 +1,34 @@
+name: Lean formal layer
+
+# Compiles shared/formal/*.lean with the pinned toolchain, checks that every theorem
+# depends on the standard axioms only and that the source hashes match their records
+# (tools/formal_build.py --check), then runs tests/test_formal.py: the premise tests
+# that tie the Lean definitions to the code, and the mutants that must fail to compile.
+
+on:
+  push:
+    branches: [main]
+    paths: ['shared/formal/**', 'tools/formal_build.py', 'tests/test_formal.py', 'shared/physics/**', '.github/workflows/lean.yml']
+  pull_request:
+    branches: [main]
+    paths: ['shared/formal/**', 'tools/formal_build.py', 'tests/test_formal.py', 'shared/physics/**']
+  workflow_dispatch:
+
+jobs:
+  prove:
+    name: lean (proofs, records, mutants)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install elan and the pinned toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain "$(cat shared/formal/lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: pip install numpy pytest
+      - run: lean --version
+      - run: python tools/formal_build.py --check
+      - run: python -m pytest tests/test_formal.py -q -rs

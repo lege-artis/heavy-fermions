@@ -1,0 +1,147 @@
+{
+ "version": "0.1",
+ "file": "shared/formal/HfTwoSite.lean",
+ "sha256": "4e40943f9f4262e2880ec63e5eed4e434c33e6c56dc36ca1c527e5f07a9bc98d",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu)",
+ "mathlib": false,
+ "verified": true,
+ "theorems": [
+  {
+   "name": "HF.TwoSite.dimer_ground",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.dimer_upper",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.dimer_triplet",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.dimer_ionic",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.dimer_orthogonal",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.dimer_roots",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.dimer_lowest",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.dimer_docc",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.and_ground",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.and_triplet",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.and_exchange_identity",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.and_exchange_nonneg",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.and_exchange_bounds",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.uhf_level",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.uhf_selfconsistent",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.uhf_energy",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.TwoSite.half_exchange",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  }
+ ],
+ "standard_axioms_only": true
+}

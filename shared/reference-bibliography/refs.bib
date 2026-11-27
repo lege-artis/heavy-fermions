@@ -1,0 +1,97 @@
+% heavy-fermions canonical bibliography (levels L0..L6)
+% Section, equation and page anchors are to be checked against the printed sources
+% before a citation is marked verified (doctrine C3).
+
+% ==== Models ===================================================================
+@article{Anderson1961,
+  author  = {Anderson, P. W.},
+  title   = {Localized Magnetic States in Metals},
+  journal = {Physical Review}, volume = {124}, pages = {41--53}, year = {1961},
+  note    = {The Anderson impurity model; Hartree-Fock local-moment criterion (L1).}}
+@article{Hubbard1963,
+  author  = {Hubbard, J.},
+  title   = {Electron Correlations in Narrow Energy Bands},
+  journal = {Proceedings of the Royal Society of London A}, volume = {276}, pages = {238--257}, year = {1963},
+  note    = {The Hubbard model (L0 dimer and rings).}}
+@article{Kondo1964,
+  author  = {Kondo, J.},
+  title   = {Resistance Minimum in Dilute Magnetic Alloys},
+  journal = {Progress of Theoretical Physics}, volume = {32}, pages = {37--49}, year = {1964},
+  note    = {Third-order perturbation theory in J; the logarithm (L2).}}
+@article{SchriefferWolff1966,
+  author  = {Schrieffer, J. R. and Wolff, P. A.},
+  title   = {Relation between the {Anderson} and {Kondo} {Hamiltonians}},
+  journal = {Physical Review}, volume = {149}, pages = {491--492}, year = {1966},
+  note    = {J = 2V^2 [1/|eps_d| + 1/(eps_d+U)]; L0 HF-L0-7 limit, derived in L2.}}
+@article{Anderson1970,
+  author  = {Anderson, P. W.},
+  title   = {A Poor Man's Derivation of Scaling Laws for the {Kondo} Problem},
+  journal = {Journal of Physics C}, volume = {3}, pages = {2436--2441}, year = {1970},
+  note    = {Poor man's scaling; the Kondo temperature (L2).}}
+@article{Wilson1975,
+  author  = {Wilson, K. G.},
+  title   = {The Renormalization Group: Critical Phenomena and the {Kondo} Problem},
+  journal = {Reviews of Modern Physics}, volume = {47}, pages = {773--840}, year = {1975},
+  note    = {Numerical renormalisation group (L3).}}
+@article{Doniach1977,
+  author  = {Doniach, S.},
+  title   = {The {Kondo} Lattice and Weak Antiferromagnetism},
+  journal = {Physica B+C}, volume = {91}, pages = {231--234}, year = {1977},
+  note    = {Kondo vs RKKY competition (L5).}}
+@article{ReadNewns1983,
+  author  = {Read, N. and Newns, D. M.},
+  title   = {On the Solution of the {Coqblin-Schrieffer} {Hamiltonian} by the Large-{N} Expansion Technique},
+  journal = {Journal of Physics C}, volume = {16}, pages = {3273--3295}, year = {1983},
+  note    = {Large-N mean field (L4).}}
+@article{Coleman1984,
+  author  = {Coleman, P.},
+  title   = {New Approach to the Mixed-Valence Problem},
+  journal = {Physical Review B}, volume = {29}, pages = {3035--3044}, year = {1984},
+  note    = {Slave bosons (L4).}}
+@article{Georges1996,
+  author  = {Georges, A. and Kotliar, G. and Krauth, W. and Rozenberg, M. J.},
+  title   = {Dynamical Mean-Field Theory of Strongly Correlated Fermion Systems and the Limit of Infinite Dimensions},
+  journal = {Reviews of Modern Physics}, volume = {68}, pages = {13--125}, year = {1996},
+  note    = {DMFT (L6).}}
+@article{CaffarelKrauth1994,
+  author  = {Caffarel, M. and Krauth, W.},
+  title   = {Exact Diagonalization Approach to Correlated Fermions in Infinite Dimensions: {Mott} Transition and Superconductivity},
+  journal = {Physical Review Letters}, volume = {72}, pages = {1545--1548}, year = {1994},
+  note    = {ED impurity solver for DMFT (L6), the direct continuation of L0.}}
+
+% ==== Experiment and reviews ===================================================
+@article{Steglich1979,
+  author  = {Steglich, F. and Aarts, J. and Bredl, C. D. and Lieke, W. and Meschede, D. and Franz, W. and Sch{\"a}fer, H.},
+  title   = {Superconductivity in the Presence of Strong {Pauli} Paramagnetism: {CeCu$_2$Si$_2$}},
+  journal = {Physical Review Letters}, volume = {43}, pages = {1892--1896}, year = {1979}}
+@article{Stewart1984,
+  author  = {Stewart, G. R.},
+  title   = {Heavy-Fermion Systems},
+  journal = {Reviews of Modern Physics}, volume = {56}, pages = {755--787}, year = {1984}}
+
+% ==== Books ====================================================================
+@book{Hewson1993,
+  author = {Hewson, A. C.}, title = {The {Kondo} Problem to Heavy Fermions},
+  publisher = {Cambridge University Press}, year = {1993},
+  note = {Primary anchor for L1-L5. L1: chapter 1, mean-field theory of the Anderson model (section and equation anchors to be checked against the printed book).}}
+@book{Coleman2015,
+  author = {Coleman, P.}, title = {Introduction to Many-Body Physics},
+  publisher = {Cambridge University Press}, year = {2015},
+  note = {Primary anchor for the many-body formalism and the heavy-fermion chapters.}}
+
+% ==== Numerics =================================================================
+@book{Press1986,
+  author = {Press, W. H. and Flannery, B. P. and Teukolsky, S. A. and Vetterling, W. T.},
+  title = {Numerical Recipes: The Art of Scientific Computing},
+  publisher = {Cambridge University Press}, year = {1986},
+  note = {S11.1 Jacobi transformations of a symmetric matrix (hand-rolled eigensolver, L0); S4.5 Gauss-Legendre nodes, GAULEG, and S9.1 bisection, RTBIS (L1).}}
+@incollection{Rutishauser1971,
+  author = {Rutishauser, H.}, title = {The {Jacobi} Method for Real Symmetric Matrices},
+  booktitle = {Handbook for Automatic Computation, Vol. II: Linear Algebra},
+  editor = {Wilkinson, J. H. and Reinsch, C.}, publisher = {Springer}, year = {1971}}
+@book{Parlett1998,
+  author = {Parlett, B. N.}, title = {The Symmetric Eigenvalue Problem},
+  publisher = {SIAM}, year = {1998}, note = {Eigenvector perturbation ~ ||H||/gap (L0 tolerances).}}
+@book{Higham2002,
+  author = {Higham, N. J.}, title = {Accuracy and Stability of Numerical Algorithms}, edition = {2nd},
+  publisher = {SIAM}, year = {2002}, note = {Rounding of accumulations, sqrt(n) eps (L0 tolerances).}}

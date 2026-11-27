@@ -1,0 +1,20 @@
+name: Fortran backend
+
+on:
+  push:
+    branches: [main]
+    paths: ['backends/fortran/**', 'shared/golden-vectors/**', '.github/workflows/fortran.yml']
+  pull_request:
+    branches: [main]
+    paths: ['backends/fortran/**', 'shared/golden-vectors/**']
+  workflow_dispatch:
+
+jobs:
+  golden:
+    name: make test (L0, L1 golden vectors)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gfortran
+      - run: make test
+        working-directory: backends/fortran

@@ -1,0 +1,25 @@
+name: Python oracle and documentation
+
+# The Python reference oracle against its closed forms and independent routes, the
+# premise tests of the formal layer, and the documentation tiers (every snippet and
+# example script is run and its printout compared with the chapter). The backend
+# golden runs and the Lean compile run in their own workflows and skip here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: pytest (oracle, formal premises, docs)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy matplotlib scipy pyyaml pytest
+      - run: python -m pytest tests -q -rs
