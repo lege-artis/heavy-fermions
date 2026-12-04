@@ -1,0 +1,83 @@
+{
+ "version": "0.1",
+ "file": "shared/formal/analytic/HfKondoAnalytic.lean",
+ "sha256": "8499d9c2fd456f72976b4c64b19df1f96b0c69abfe59f1ae817cca11bb428dd0",
+ "lean": "Lean (version 4.36.0, x86_64-w64-windows-gnu)",
+ "mathlib": "v4.36.0 fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+ "verified": true,
+ "theorems": [
+  {
+   "name": "HF.KondoAnalytic.flow1_hasDerivAt",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.KondoAnalytic.flow1_invariant",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.KondoAnalytic.flow1_unique",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.KondoAnalytic.tk1_invariant",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.KondoAnalytic.flow2_invariant",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.KondoAnalytic.tk2_form",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.KondoAnalytic.tk2_invariant",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.KondoAnalytic.scaling_length1",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.KondoAnalytic.scaling_length2",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  }
+ ],
+ "standard_axioms_only": true
+}

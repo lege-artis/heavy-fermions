@@ -14,7 +14,7 @@ The tests of this repository compare numbers: the Fortran and Pascal results aga
 | premise test | the matrix written in Lean equals, entry by entry, the matrix the oracle builds from the Fock space (`tests/test_formal.py`) | whether the Fock-space construction is the physics |
 | closed-form tests | the oracle's numbers equal the proved formulas | rounding only |
 | golden vectors | Fortran and Pascal reproduce the oracle within a rounding bound | — |
-| mutants | five false statements fail to compile; each tolerance rule is broken by planted bugs | — |
+| mutants | nine false statements fail to compile (five for L0–L1, four for L2); each tolerance rule is broken by planted bugs | — |
 
 Every link checks the step below it. None checks that a two-site cluster is a heavy-fermion material; the ladder's later levels and the literature say how far it is from one.
 
@@ -40,8 +40,8 @@ Every link checks the step below it. None checks that a two-site cluster is a he
 ```sh
 lean --version                         # Lean (version 4.36.0, ...)
 lean shared/formal/HfTwoSite.lean      # prints 17 lines "... depends on axioms: [propext, Classical.choice, Quot.sound]"
-python tools/formal_build.py --check   # compiles again and compares with FORMAL-HFTWOSITE-v0.1.json
-python -m pytest tests/test_formal.py  # record, premise, numbers, five mutants
+python tools/formal_build.py --check   # compiles again and compares with the records FORMAL-*.json
+python -m pytest tests/test_formal.py  # records, premises, numbers, nine mutants
 ```
 
 ## Rules

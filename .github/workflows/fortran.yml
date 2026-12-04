@@ -11,7 +11,7 @@ on:
 
 jobs:
   golden:
-    name: make test (L0, L1 golden vectors)
+    name: make test (golden vectors, levels L0 .. L3)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

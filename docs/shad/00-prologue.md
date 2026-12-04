@@ -30,7 +30,9 @@ It is not the canonical reference: anywhere this guide says "the model does X", 
 |---|---|---|
 | [1 — Two sites](01-two-sites.md) | v0.1.0 | The smallest cluster with a magnetic moment and a sea to screen it; the exchange appears; the fermion sign that only a ring can see |
 | [2 — The mean-field moment](02-the-mean-field-moment.md) | v0.1.0 | Anderson's 1961 criterion for a local moment, what a finite band does to it, and the half of the story that the mean field gets wrong |
-| 3 onward — The Kondo logarithm | queued | Where the exchange of chapter 1 goes when the sea is infinite |
+| [3 — The Kondo logarithm](03-the-kondo-logarithm.md) | v0.2.0 | Where the exchange of chapter 1 goes when the sea is infinite, and the temperature at which it becomes strong |
+| [4 — Below the Kondo temperature](04-below-the-kondo-temperature.md) | v0.2.0 | Wilson's chain of energy shells; the moment screened, T_K as the only scale, the resonance at the Fermi level |
+| 5 onward — The lattice | queued | Many impurities in one sea: the heavy bands |
 
 Each chapter has three figures and a script under [`../../examples/shad/`](../../examples/shad/) that renders them and prints the numbers the chapter quotes. The test suite runs the scripts and compares the printout with the chapter, line by line.
 

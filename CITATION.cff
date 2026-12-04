@@ -1,0 +1,35 @@
+# Citation File Format (CFF) v1.2.0 — renders as "Cite this repository" on GitHub.
+cff-version: 1.2.0
+title: "lege-artis/heavy-fermions: a reference ladder for heavy-electron physics"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - given-names: Petr
+    family-names: Zemla
+    orcid: "https://orcid.org/0009-0005-1977-5425"
+abstract: >-
+  Reference implementation of heavy-fermion models climbed one level at a
+  time from cases solvable exactly. Version 0.2.0 holds levels L0
+  (Hubbard and Anderson clusters of two to four sites, exact
+  diagonalisation), L1 (Anderson impurity in unrestricted Hartree-Fock),
+  L2 (Schrieffer-Wolff exchange, poor man's scaling, the Kondo
+  temperature) and L3 (Wilson's numerical renormalisation group: the
+  moment screened below the Kondo temperature, the Kondo resonance and
+  Friedel's sum rule), each solved by a Python oracle and by hand-rolled
+  Fortran and Pascal, validated against golden vectors, with the closed
+  forms behind the tests proved in Lean 4, partly with Mathlib.
+keywords:
+  - heavy fermions
+  - Anderson impurity model
+  - Hubbard model
+  - exact diagonalisation
+  - Hartree-Fock
+  - Kondo effect
+  - numerical renormalization group
+  - reference implementation
+  - Lean 4
+repository-code: "https://github.com/lege-artis/heavy-fermions"
+url: "https://github.com/lege-artis/heavy-fermions"
+license: Apache-2.0
+version: 0.2.0
+date-released: 2026-12-04

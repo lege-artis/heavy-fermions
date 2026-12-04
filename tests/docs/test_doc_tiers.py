@@ -1,4 +1,4 @@
-"""test_doc_tiers.py -- the engineer and shad documentation tiers (L0-L1).
+"""test_doc_tiers.py -- the engineer and shad documentation tiers (L0-L3).
 
 Transformed from kh-sim/tests/docs/test_doc_tiers.py. What a reader of docs/ relies on, checked:
   * the chapters exist and carry their license line;
@@ -8,7 +8,7 @@ Transformed from kh-sim/tests/docs/test_doc_tiers.py. What a reader of docs/ rel
   * no forbidden identifier of the sanitisation policy appears in docs/ or
     examples/; the scripts are ASCII-only;
   * the code a chapter shows runs, and prints what the chapter says it prints
-    (the Hello-World snippet of engineer 00, the example scripts of shad 01 and 02).
+    (the Hello-World snippet of engineer 00, the example scripts of shad 01 to 04).
 
 The two script runs take a few seconds each:  python -m pytest tests/docs -q
 (-m "not slow" skips them). Needs NumPy and Matplotlib.
@@ -32,9 +32,13 @@ CHAPTERS = [
     DOCS / "engineer" / "en" / "01-level-l0-exact-diagonalisation.md",
     DOCS / "engineer" / "en" / "02-level-l1-hartree-fock.md",
     DOCS / "engineer" / "en" / "03-formal-layer.md",
+    DOCS / "engineer" / "en" / "04-level-l2-kondo-scaling.md",
+    DOCS / "engineer" / "en" / "05-level-l3-nrg.md",
     DOCS / "shad" / "00-prologue.md",
     DOCS / "shad" / "01-two-sites.md",
     DOCS / "shad" / "02-the-mean-field-moment.md",
+    DOCS / "shad" / "03-the-kondo-logarithm.md",
+    DOCS / "shad" / "04-below-the-kondo-temperature.md",
 ]
 MARKDOWN = CHAPTERS + [DOCS / "shad" / "README.md", ROOT / "README.md",
                        ROOT / "shared" / "formal" / "README.md"]
@@ -42,12 +46,15 @@ MARKDOWN = CHAPTERS + [DOCS / "shad" / "README.md", ROOT / "README.md",
 SHAD_EXAMPLES = {
     "01-two-sites.md": ("c1-two-sites", "c1-output", 3),
     "02-the-mean-field-moment.md": ("c2-mean-field-moment", "c2-output", 3),
+    "03-the-kondo-logarithm.md": ("c3-kondo-logarithm", "c3-output", 3),
+    "04-below-the-kondo-temperature.md": ("c4-below-the-kondo-temperature", "c4-output", 3),
 }
 SHAD_SCRIPTS = [EXAMPLES / "shad" / name / "main.py" for name, _, _ in SHAD_EXAMPLES.values()]
 
 MAX_FIGURE_BYTES = 300 * 1024
 # The sanitisation policy's forbidden identifiers (public-mirror context).
-FORBIDDEN = re.compile("SUPIN|Boura(?:\u010d|c)ka|MI-M-T|MIM2000|Yamyang|Improwave", re.I)
+# the former surname is spelled in two parts, so that the published tree carries it nowhere
+FORBIDDEN = re.compile("SUPIN|Boura(?:\u010d|c)ka|MI-M-T|MIM2000|" + "Yam" + "yang" + "|Improwave", re.I)
 # Workspace folders that are not part of the public mirror.
 PRIVATE_DIRS = ("_handoffs", "_corpus", "_audit", "_config", "_specs")
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
@@ -121,7 +128,7 @@ def test_links_resolve_inside_the_public_tree():
 
 def test_figures_present_and_small():
     images = [(md.parent / t).resolve() for md in MARKDOWN for t, img in _links(md) if img]
-    assert len(images) == 6, images                    # shad 01-02: 3+3
+    assert len(images) == 12, images                   # shad 01-04: 3+3+3+3
     for p in images:
         assert p.is_file(), p
         assert p.stat().st_size <= MAX_FIGURE_BYTES, f"{p.name}: {p.stat().st_size} bytes"

@@ -26,6 +26,13 @@ Every case is checked for what the comparison needs: a non-degenerate ground sta
 distinct poles at least 1e-6 apart, and no pole weight in the band [1e-13, 1e-8]
 where the POLE_DROP threshold could decide differently in another implementation.
 
+Level L2: runs shared/physics/hf_kondo.py (Schrieffer-Wolff, the scaling flow, T_K) and writes
+l2-kondo.json / .dat; layout in write_l2 below.
+
+Level L3: runs shared/physics/hf_nrg.py (the NRG iteration, T chi_imp, Wilson's T_K) and writes
+l3-nrg.json / .dat; layout and the measured tolerances in write_l3 below. The dynamics (the impurity spectral
+function) go to l3-spectral.json / .dat, write_l3_spectral below.
+
 Level L1: runs shared/physics/hf_mf.py (unrestricted Hartree-Fock, continuum and discrete
 baths) and writes l1-hartree-fock.json / .dat; the .dat layout is documented in
 write_l1 below. The L0 files are not changed by the L1 part.
@@ -43,6 +50,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "shared" / "physics"))
 import hf_ed as ed  # noqa: E402
 import hf_mf as mf  # noqa: E402
+import hf_kondo as kd  # noqa: E402
+import hf_nrg as nrg  # noqa: E402
 import numpy as np  # noqa: E402
 
 OUT = ROOT / "shared" / "golden-vectors"
@@ -238,6 +247,280 @@ def write_l1():
         print(f"  {c['name']:22s} roots {len(c['roots'])}  E_HF {[round(r['energy'], 6) for r in c['roots']]}  E_exact {c['e_exact']:.6f}")
 
 
+# -- level L2 ---------------------------------------------------------------------------
+
+L2_SW = [("sw-symmetric-U2", -1.0, 2.0, 0.1), ("sw-symmetric-U1", -0.5, 1.0, 0.05),
+         ("sw-near-empty", -0.5, 4.0, 0.1), ("sw-near-full", -3.0, 4.0, 0.1),
+         ("sw-strong-U10", -1.0, 10.0, 0.15), ("sw-shallow", -0.2, 1.0, 0.02)]
+L2_FLOW = [("flow1-g0.1", 0.1, 1, (1.0, 3.0, 5.0, 8.0)), ("flow1-g0.2", 0.2, 1, (0.5, 2.0, 4.0)),
+           ("flow1-g0.05", 0.05, 1, (5.0, 10.0, 15.0)), ("flow2-g0.1", 0.1, 2, (2.0, 5.0, 10.0, 20.0)),
+           ("flow2-g0.3", 0.3, 2, (1.0, 3.0, 10.0)), ("flow2-g0.05", 0.05, 2, (10.0, 20.0, 30.0))]
+L2_G1 = 1.0                                   # the scaling length is reported from g0 to g1
+L2_ANDERSON = [("and-U4-D0.25", 4.0, 0.25, 1.0), ("and-U10-D0.5", 10.0, 0.5, 5.0), ("and-U1-D0.05", 1.0, 0.05, 1.0)]
+
+
+def write_l2():
+    """.dat layout (whitespace-separated):
+
+    HF-L2-GOLDEN 1
+    nrk nq
+    nsw
+    per Schrieffer-Wolff case:
+      name
+      eps_d U V
+      J  E_T-E_S  ndim        (two-site splitting by exact diagonalisation, level L0;
+                               ndim = dimension of the 2Sz = 0 sector)
+    nflow
+    per flow case:
+      name
+      g0 loops nl
+      l_1 .. l_nl
+      g(l_1) .. g(l_nl)       (RK4, nrk steps from l = 0 for each l)
+      g1 L(g0 -> g1)          (scaling length, nq-point Gauss-Legendre)
+      T_K(D = 1, g0)
+    nand
+    per Anderson case:
+      name
+      U Delta D
+      g  T_K1  T_K2
+    """
+    dat = ["HF-L2-GOLDEN 1", f"{kd.NRK} {kd.NQ}", str(len(L2_SW))]
+    js_sw, js_fl, js_an = [], [], []
+    for name, e, u, v in L2_SW:
+        j, split = kd.sw_exchange(e, u, v), kd.two_site_splitting(e, u, v)
+        ndim = len(ed.diagonalise(ed.anderson_two_site(e, u, v), 2, 0).energies)
+        assert abs(split / j - 1.0) < 0.1, name
+        dat += [name, f"{fmt(e)} {fmt(u)} {fmt(v)}", f"{fmt(j)} {fmt(split)} {ndim}"]
+        js_sw.append({"name": name, "eps_d": e, "u": u, "v": v, "j": j, "splitting": split, "ndim": ndim})
+    dat.append(str(len(L2_FLOW)))
+    for name, g0, loops, ls in L2_FLOW:
+        gs = [kd.flow_rk4(g0, l, loops) for l in ls]
+        for l, g in zip(ls, gs):
+            assert abs(g - kd.flow_exact(g0, l, loops)) < 1e-10 * g, (name, l)
+        sl, tk = kd.scaling_length(g0, L2_G1, loops), kd.kondo_temperature(1.0, g0, loops)
+        dat += [name, f"{fmt(g0)} {loops} {len(ls)}", " ".join(fmt(l) for l in ls), " ".join(fmt(g) for g in gs),
+                f"{fmt(L2_G1)} {fmt(sl)}", fmt(tk)]
+        js_fl.append({"name": name, "g0": g0, "loops": loops, "l": list(ls), "g": gs, "g1": L2_G1,
+                      "scaling_length": sl, "t_k": tk})
+    dat.append(str(len(L2_ANDERSON)))
+    for name, u, delta, d in L2_ANDERSON:
+        g = kd.anderson_coupling(u, delta, d)
+        t1, t2 = kd.kondo_temperature(d, g, 1), kd.kondo_temperature(d, g, 2)
+        dat += [name, f"{fmt(u)} {fmt(delta)} {fmt(d)}", f"{fmt(g)} {fmt(t1)} {fmt(t2)}"]
+        js_an.append({"name": name, "u": u, "delta": delta, "d": d, "g": g, "t_k1": t1, "t_k2": t2})
+    doc = {"schema": "hf-l2-golden/1",
+           "generator": "tools/make_golden.py with shared/physics/hf_kondo.py (RK4, numpy leggauss) and hf_ed.py",
+           "conventions": {"coupling": "J S.s, s = (1/2) c+ sigma c; g = rho0 J; l = ln(D0/D)",
+                           "beta_1": "g^2", "beta_2": "g^2 - g^3/2"},
+           "nrk": kd.NRK, "nq": kd.NQ, "schrieffer_wolff": js_sw, "flow": js_fl, "anderson": js_an}
+    (OUT / "l2-kondo.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="ascii")
+    (OUT / "l2-kondo.dat").write_text("\n".join(dat) + "\n", encoding="ascii")
+    print(f"wrote {len(js_sw)} Schrieffer-Wolff, {len(js_fl)} flow and {len(js_an)} Anderson cases to l2-kondo.json and .dat")
+
+
+# name, eps_d, U, Gamma (on the chain), Lambda, nmax, E_max; cap NRG_CAP; small enough for the Pascal backend
+L3_CASES = [
+    ("kondo-symmetric", -0.15, 0.3, 0.05, 3.0, 24, 6.0),
+    ("kondo-asymmetric", -0.1, 0.4, 0.04, 2.5, 22, 5.5),
+    ("mixed-valence", -0.05, 0.2, 0.08, 3.0, 18, 6.0),
+    ("resonant-level-U0", 0.05, 0.0, 0.1, 3.0, 16, 6.0),
+]
+NRG_CAP = 4000
+NRG_NLOW = 8
+NRG_TOL_FACTOR = 64          # tolerance = this times the largest change caused by the rounding model
+NRG_SEEDS = (1, 2, 3)
+
+
+def _check_cut(name, steps, emax, cap):
+    """The truncation must not depend on rounding: at every step the energies next to E_max are at least 1e-6
+    away from it, and no gap next to the cut is within 1e-11 of DEGEN_TOL = 1e-8 (rounding is ~1e-14 here)."""
+    for st in steps:
+        e, k = st.all_energies, len(st.energies)
+        if k == len(e):
+            continue
+        assert k < cap, (name, st.n, "the cap decides")
+        near = e[max(0, k - 40):min(len(e), k + 40)]
+        assert np.all(np.abs(near - emax) > 1e-6), (name, st.n, "an energy within 1e-6 of E_max")
+        gaps = np.diff(near)
+        assert not np.any(np.abs(gaps - nrg.DEGEN_TOL) < 1e-11), (name, st.n, "a gap near DEGEN_TOL")
+
+
+def _l3_numbers(c):
+    name, e, u, g, lam, nmax, emax = c
+    imp = nrg.run(e, u, g, lam=lam, nmax=nmax, emax=emax, cap=NRG_CAP)
+    free = nrg.run(0.0, 0.0, 0.0, lam=lam, nmax=nmax, emax=emax, cap=NRG_CAP, impurity=False)
+    ts, tc = nrg.impurity_susceptibility(e, u, g, lam=lam, nmax=nmax, emax=emax, cap=NRG_CAP)
+    try:
+        tk = nrg.kondo_temperature_wilson(ts, tc)
+    except ValueError:
+        tk = None
+    low = [np.pad(st.all_energies[:NRG_NLOW], (0, max(0, NRG_NLOW - len(st.all_energies)))) for st in imp]
+    return imp, free, ts, tc, tk, low
+
+
+def write_l3():
+    """.dat layout (whitespace-separated):
+
+    HF-L3-GOLDEN 1
+    ncase nlow
+    per case:
+      name
+      eps_d U Gamma Lambda nmax E_max cap
+      tol_e tol_c tol_tk        (absolute on energies, absolute on T chi_imp, relative on T_K)
+      nmax + 1 lines:  n  nstates  nkept  T chi_imp(n)  E_1 .. E_nlow   (lowest energies of H_n, ground state 0)
+      has_tk  T_K               (has_tk 0: T chi_imp does not cross 0.0701, T_K written as 0)
+
+    Tolerances (doctrine C2) are measured, not assumed: the oracle is rerun with the rounding model of
+    hf_nrg.ROUNDING_NOISE (each block perturbed by its backward rounding error before diagonalisation) for three
+    seeds; the tolerance of a quantity is NRG_TOL_FACTOR times the largest change seen, floored at 64 eps times
+    its scale. The state counts must not change under the rounding model (checked), and are compared exactly.
+    """
+    eps = np.finfo(float).eps
+    dat = ["HF-L3-GOLDEN 1", f"{len(L3_CASES)} {NRG_NLOW}"]
+    js = []
+    for c in L3_CASES:
+        name, e, u, g, lam, nmax, emax = c
+        imp, free, ts, tc, tk, low = _l3_numbers(c)
+        _check_cut(name, imp, emax, NRG_CAP)
+        _check_cut(name + "/free", free, emax, NRG_CAP)
+        de = dc = dt = 0.0
+        for seed in NRG_SEEDS:
+            nrg.ROUNDING_NOISE = np.random.default_rng(seed)
+            try:
+                imp2, _, _, tc2, tk2, low2 = _l3_numbers(c)
+            finally:
+                nrg.ROUNDING_NOISE = None
+            assert [len(a.energies) for a in imp] == [len(b.energies) for b in imp2], (name, "counts move")
+            de = max(de, max(np.abs(a - b).max() for a, b in zip(low, low2)))
+            dc = max(dc, np.abs(tc - tc2).max())
+            if tk is not None:
+                dt = max(dt, abs(tk2 / tk - 1))
+        tol_e = max(NRG_TOL_FACTOR * de, 64 * eps * max(emax, 1.0))
+        tol_c = max(NRG_TOL_FACTOR * dc, 64 * eps)
+        tol_tk = max(NRG_TOL_FACTOR * dt, 64 * eps) if tk is not None else 0.0
+        dat += [name, f"{fmt(e)} {fmt(u)} {fmt(g)} {fmt(lam)} {nmax} {fmt(emax)} {NRG_CAP}",
+                f"{fmt(tol_e)} {fmt(tol_c)} {fmt(tol_tk)}"]
+        for st, x, lo in zip(imp, tc, low):
+            dat.append(f"{st.n} {st.nstates} {len(st.energies)} {fmt(x)} " + " ".join(fmt(v) for v in lo))
+        dat.append(f"{0 if tk is None else 1} {fmt(0.0 if tk is None else tk)}")
+        js.append({"name": name, "eps_d": e, "u": u, "gamma": g, "lam": lam, "nmax": nmax, "emax": emax,
+                   "cap": NRG_CAP, "tol_e": tol_e, "tol_c": tol_c, "tol_tk": tol_tk,
+                   "sensitivity": {"energies": de, "t_chi_imp": dc, "t_k_rel": dt},
+                   "nstates": [st.nstates for st in imp], "nkept": [len(st.energies) for st in imp],
+                   "t_chi_imp": [float(x) for x in tc], "lowest": [[float(v) for v in lo] for lo in low],
+                   "t_k": tk})
+        print(f"  {name}: tol_e {tol_e:.1e} tol_c {tol_c:.1e} tol_tk {tol_tk:.1e} (sensitivities {de:.1e} {dc:.1e} {dt:.1e})")
+    doc = {"schema": "hf-l3-golden/1",
+           "generator": "tools/make_golden.py with shared/physics/hf_nrg.py (numpy eigh, block by block)",
+           "conventions": {"chain": "Bulla et al. 2008 eqs. 32-36, flat band D = 1, V0 = sqrt(2 Gamma/pi)",
+                           "scaling": "H_N = L^((N-1)/2) H, energies of H_N with ground state 0",
+                           "thermodynamics": "beta_bar 0.6, all states of H_N, free chain subtracted",
+                           "t_k": "Wilson: T chi_imp(T_K) = 0.0701 on the even-odd averaged curve"},
+           "nlow": NRG_NLOW, "tol_factor": NRG_TOL_FACTOR, "cases": js}
+    (OUT / "l3-nrg.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="ascii")
+    (OUT / "l3-nrg.dat").write_text("\n".join(dat) + "\n", encoding="ascii")
+    print(f"wrote {len(js)} NRG cases to l3-nrg.json and .dat")
+
+
+# name, eps_d, U, Gamma (on the chain), Lambda, nmax (even), E_max; the frequencies at which A is compared
+L3S_CASES = [
+    ("kondo-symmetric", -0.15, 0.3, 0.05, 3.0, 24, 6.0),
+    ("mixed-valence", -0.05, 0.2, 0.08, 3.0, 18, 6.0),
+    ("resonant-level-U0", 0.05, 0.0, 0.1, 3.0, 16, 6.0),
+]
+L3S_FREQ = (3e-5, 1e-3, 3e-2, 0.15)
+
+
+def _l3s_numbers(c):
+    name, e, u, g, lam, nmax, emax = c
+    steps, om, wt = nrg.spectral_function(e, u, g, lam=lam, nmax=nmax, emax=emax, cap=NRG_CAP)
+    per = [[st.ground, st.n_d] + nrg.window_sums(st, lam) for st in steps]
+    a = [nrg.a_smoothed(om, wt, w, lam) for w in L3S_FREQ]
+    return steps, per, float(wt.sum()), a
+
+
+def _check_windows(name, steps, lam):
+    """Window sums must not depend on rounding: no pole within 1e-6 of x0 or x0 L, and the ground multiplet
+    separated from the next state by more than 1e-6 (its internal spread is at rounding)."""
+    x0 = nrg.X_WINDOW
+    for st in steps:
+        for e, w in (st.particle, st.hole):
+            for edge in (x0, x0 * lam):
+                assert np.all(np.abs(e[w > 1e-14] - edge) > 1e-6), (name, st.n, "a pole at a window edge")
+        e = st.all_energies
+        assert e[st.ground - 1] < 1e-11 and (st.ground == len(e) or e[st.ground] > 1e-6), (name, st.n, "ground multiplet")
+
+
+def write_l3_spectral():
+    """.dat layout (whitespace-separated):
+
+    HF-L3S-GOLDEN 1
+    ncase nfreq x0 b
+    per case:
+      name
+      eps_d U Gamma Lambda nmax E_max cap
+      tol_w tol_nd tol_a        (absolute on window weights and moments, on n_d, relative on A)
+      nmax + 1 lines:  n  ground  n_d  W_particle  M_particle  W_hole  M_hole
+                       (ground: size of the ground multiplet; W, M: weight and first moment, in the step's units,
+                        of the poles from the ground multiplet with E in [x0, x0 L))
+      W_total                   (all poles of spectral_poles)
+      nfreq lines:  omega  A_smoothed(omega)   (hf_nrg.a_smoothed: broadened with b, log-period average,
+                                                 divided by exp(-b^2/4))
+
+    Tolerances measured as in write_l3: NRG_TOL_FACTOR times the largest change under the rounding model, floored at
+    64 eps (64 eps relative for A).
+    """
+    eps = np.finfo(float).eps
+    dat = ["HF-L3S-GOLDEN 1", f"{len(L3S_CASES)} {len(L3S_FREQ)} {fmt(nrg.X_WINDOW)} {fmt(nrg.B_BROAD)}"]
+    js = []
+    for c in L3S_CASES:
+        name, e, u, g, lam, nmax, emax = c
+        assert nmax % 2 == 0
+        steps, per, wtot, a = _l3s_numbers(c)
+        _check_cut(name, steps, emax, NRG_CAP)
+        _check_windows(name, steps, lam)
+        dw = dn = da = 0.0
+        for seed in NRG_SEEDS:
+            nrg.ROUNDING_NOISE = np.random.default_rng(seed)
+            try:
+                steps2, per2, wtot2, a2 = _l3s_numbers(c)
+            finally:
+                nrg.ROUNDING_NOISE = None
+            assert [x[0] for x in per] == [x[0] for x in per2], (name, "ground multiplets move")
+            assert [len(s.energies) for s in steps] == [len(s.energies) for s in steps2], (name, "counts move")
+            dn = max(dn, max(abs(x[1] - y[1]) for x, y in zip(per, per2)))
+            dw = max(dw, max(abs(p - q) for x, y in zip(per, per2) for p, q in zip(x[2:], y[2:])), abs(wtot - wtot2))
+            da = max(da, max(abs(p / q - 1) for p, q in zip(a2, a)))
+        tol_w = max(NRG_TOL_FACTOR * dw, 64 * eps)
+        tol_nd = max(NRG_TOL_FACTOR * dn, 64 * eps)
+        tol_a = max(NRG_TOL_FACTOR * da, 64 * eps)
+        dat += [name, f"{fmt(e)} {fmt(u)} {fmt(g)} {fmt(lam)} {nmax} {fmt(emax)} {NRG_CAP}",
+                f"{fmt(tol_w)} {fmt(tol_nd)} {fmt(tol_a)}"]
+        for st, x in zip(steps, per):
+            dat.append(f"{st.n} {x[0]} " + " ".join(fmt(v) for v in x[1:]))
+        dat.append(fmt(wtot))
+        dat += [f"{fmt(w)} {fmt(v)}" for w, v in zip(L3S_FREQ, a)]
+        js.append({"name": name, "eps_d": e, "u": u, "gamma": g, "lam": lam, "nmax": nmax, "emax": emax, "cap": NRG_CAP,
+                   "tol_w": tol_w, "tol_nd": tol_nd, "tol_a": tol_a,
+                   "sensitivity": {"weights": dw, "n_d": dn, "a_rel": da},
+                   "steps": [{"n": st.n, "ground": x[0], "n_d": x[1], "w_particle": x[2], "m_particle": x[3],
+                              "w_hole": x[4], "m_hole": x[5]} for st, x in zip(steps, per)],
+                   "w_total": wtot, "a": [{"omega": w, "a": v} for w, v in zip(L3S_FREQ, a)]})
+        print(f"  {name}: tol_w {tol_w:.1e} tol_nd {tol_nd:.1e} tol_a {tol_a:.1e} (sensitivities {dw:.1e} {dn:.1e} {da:.1e})")
+    doc = {"schema": "hf-l3-spectral-golden/1",
+           "generator": "tools/make_golden.py with shared/physics/hf_nrg.py (dynamics=True)",
+           "conventions": {"poles": "from the ground multiplet of each step, averaged over it; A of spin up",
+                           "patching": "steps of the last step's parity, windows [x0, x0 L) in the step's units",
+                           "broadening": "logarithmic Gaussian, b; a_smoothed divides by exp(-b^2/4)"},
+           "x0": nrg.X_WINDOW, "b": nrg.B_BROAD, "frequencies": list(L3S_FREQ), "cases": js}
+    (OUT / "l3-spectral.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="ascii")
+    (OUT / "l3-spectral.dat").write_text("\n".join(dat) + "\n", encoding="ascii")
+    print(f"wrote {len(js)} spectral cases to l3-spectral.json and .dat")
+
+
 if __name__ == "__main__":
     main()
     write_l1()
+    write_l2()
+    write_l3()
+    write_l3_spectral()

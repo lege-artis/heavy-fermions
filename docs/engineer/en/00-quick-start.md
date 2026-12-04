@@ -44,7 +44,7 @@ The first two lines are level L0: exact diagonalisation against the closed form 
 
 ```sh
 python -m pytest tests                   # oracle, golden runs of both backends, formal layer, documentation
-cd backends/fortran && make test         # RESULT: PASS 12/12 (L0), RESULT: PASS 15/15 (L1)
+cd backends/fortran && make test         # RESULT: PASS 12/12 (L0), 15/15 (L1), 15/15 (L2), 4/4 and 3/3 (L3)
 cd backends/pascal  && make test         # the same, in Pascal
 python tools/formal_build.py --check     # the Lean proofs against their record (compiled again if Lean is found)
 python tools/make_golden.py              # regenerate the golden vectors from the oracle
@@ -56,7 +56,7 @@ Tests that need a compiler or Lean are skipped, with the reason, where the tool 
 
 | Path | What |
 |---|---|
-| `shared/physics/hf_ed.py`, `hf_mf.py` | the oracle: L0 exact diagonalisation, L1 Hartree–Fock |
+| `shared/physics/hf_ed.py`, `hf_mf.py`, `hf_kondo.py`, `hf_nrg.py` | the oracle: L0 exact diagonalisation, L1 Hartree–Fock, L2 Schrieffer–Wolff and scaling, L3 numerical renormalisation group |
 | `shared/canonical-equations/` | the canonical tier: equations HF-Ln-k, each with its code and test |
 | `shared/golden-vectors/` | the oracle's numbers for the compiled implementations |
 | `shared/formal/` | the formal layer: Lean proofs and their verification records |
@@ -67,4 +67,4 @@ Tests that need a compiler or Lean are skipped, with the reason, where the tool 
 
 ## The rule behind the layout
 
-Python is the prototype and the oracle: it is short, and its linear algebra is LAPACK, independent of anything written here. The deliverable solvers are Fortran and Pascal, written by hand so that every step can be followed, and each must reproduce the oracle's golden vectors within a rounding bound derived from the conditioning of each quantity. The Lean layer proves the closed forms that the tests compare against: a proof checks that a conclusion follows from its premises, and a test ties each premise to the code ([03](03-formal-layer.md)).
+Python is the prototype and the oracle: it is short, and its linear algebra is LAPACK, independent of anything written here. The deliverable solvers are Fortran and Pascal, written by hand so that every step can be followed, and each must reproduce the oracle's golden vectors within a rounding bound derived from the conditioning of each quantity. The Lean layer proves the closed forms that the tests compare against: a proof checks that a conclusion follows from its premises, and a test ties each premise to the code ([03](03-formal-layer.md)). Level L2, the Kondo problem by Schrieffer–Wolff and scaling, is [04](04-level-l2-kondo-scaling.md); level L3, below the Kondo temperature by Wilson's numerical renormalisation group, is [05](05-level-l3-nrg.md).

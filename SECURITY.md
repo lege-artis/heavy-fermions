@@ -23,8 +23,8 @@ If you find an issue that would affect a user running heavy-fermions, for exampl
 a malformed golden-vector file that makes a backend read out of bounds, please report
 it privately before opening a public issue.
 
-**Contact:** petr.yamyang@gmail.com  
-**Subject line:** `[heavy-fermions SECURITY] <brief description>`
+**Contact:** private vulnerability reporting on GitHub: the Security tab of this repository, *Report a vulnerability* (https://github.com/lege-artis/heavy-fermions/security/advisories/new).  
+**Title:** `[heavy-fermions SECURITY] <brief description>`
 
 Expected response time: within 7 days. If the issue is confirmed, a fix or
 mitigation note will be published in the next commit and credited to the reporter

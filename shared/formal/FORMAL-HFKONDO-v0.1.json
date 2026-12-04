@@ -1,0 +1,83 @@
+{
+ "version": "0.1",
+ "file": "shared/formal/HfKondo.lean",
+ "sha256": "a5bb002d4d515003dd31093236463d4fada358f1388b8d8f2bcaef580eb5056a",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu)",
+ "mathlib": false,
+ "verified": true,
+ "theorems": [
+  {
+   "name": "HF.Kondo.sw_symmetric",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.Kondo.sw_pos",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.Kondo.sw_excess",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.Kondo.sw_excess_bounds",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.Kondo.rg_semigroup",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.Kondo.rg_invariant",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.Kondo.kondo_series",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.Kondo.twoloop_partial_fractions",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  },
+  {
+   "name": "HF.Kondo.haldane_exponent",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ]
+  }
+ ],
+ "standard_axioms_only": true
+}

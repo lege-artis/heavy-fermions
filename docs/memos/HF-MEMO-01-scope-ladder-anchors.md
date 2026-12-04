@@ -51,6 +51,8 @@ Findings worth carrying up the ladder:
 
 *Status 2026-11-23:* items 1 and 2 done; v0.1.0 is the first public release (see `HF-MEMO-02-level-L1-hartree-fock.md`). Item 3 stays open for v0.1.x.
 
+*Status 2026-11-29:* levels L2 and L3 validated and released as v0.2.0 (memos HF-MEMO-04 and HF-MEMO-05; the memo numbers of the table above were planned before the levels were built). L3 delivers what the table names: the Kondo resonance at the Fermi level, the scaling of T_K, Friedel's sum rule.
+
 1. L0 validated on a reference workstation: oracle tests, Fortran and Pascal golden runs on its compilers.
 2. L1: Hartree–Fock Anderson impurity with a flat band; closed forms for the symmetric-point moment and the critical U; Fortran and Pascal self-consistency loops; engineer and shad chapters 1. Publication of `lege-artis/heavy-fermions` v0.1.0 at its close.
 3. Open for L0, not blocking: a C4 audit of the Jacobi solver (O(n³) per sweep), the C3 allowlist and its audit script, ported from kh-sim.

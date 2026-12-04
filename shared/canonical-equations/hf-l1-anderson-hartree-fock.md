@@ -173,6 +173,23 @@ Compared with the exact results of HF-L0-6/7:
 
 The spin-swap mutation fails only the two clusters with N_↑ ≠ N_↓. Every case with equal fillings is blind to it, as only the ring was able to see the fermion sign in L0.
 
+## Derivation ledger (L1)
+
+Kinds as in the L2 ledger; *candidate*: checked numerically today, provable with Mathlib.
+
+| # | Step | Secured by | Bound |
+|---|---|---|---|
+| 1 | The Hartree–Fock decoupling HF-L1-1 | premise (mean-field approximation, Anderson 1961) | — |
+| 2 | The occupation as an integral on the imaginary axis | test:`test_l1_oracle.py::test_flat_band_sum_rule_and_two_routes` (real axis against imaginary axis); *candidate* (contour rotation) | 10⁻¹¹ |
+| 3 | Wide band: F(E) = 1/2 − arctan(E/Δ)/π | test:`test_l1_oracle.py::test_wide_band_occupation_closed_form`; *candidate* | 4·10⁻¹⁵ |
+| 4 | 160-point Gauss–Legendre is enough | test:`test_l1_oracle.py::test_flat_band_quadrature_against_adaptive` | 10⁻¹⁴ against adaptive quadrature |
+| 5 | U_c = πΔ; U(m) = 2Δ tan(πm/2)/m; the phase boundary | test:`test_l1_oracle.py::test_wide_critical_u_is_pi_delta`, test:`test_l1_oracle.py::test_wide_symmetric_moment_parametric`, test:`test_l1_oracle.py::test_wide_phase_boundary`; *candidate* | 10⁻¹⁴ relative (U_c); 10⁻¹² (moment, boundary) |
+| 6 | Split-off states are poles; sum rule | test:`test_l1_oracle.py::test_bound_state_is_a_pole`, test:`test_l1_oracle.py::test_flat_band_sum_rule_and_two_routes` | pole 10⁻¹² max(1, \|E\|), weight 10⁻⁸ relative, sum rule 10⁻¹¹ |
+| 7 | Finite-band U_c and its first-order law | test:`test_l1_oracle.py::test_finite_band_critical_u`, test:`test_l1_oracle.py::test_finite_band_critical_u_is_the_threshold` | inequalities: U_c below πΔ and rising with D; the first-order remainder below 2πΔ ln(D/Δ)/(D/Δ)²; the number of solutions changes within ±2 % of U_c |
+| 8 | Discrete bath: E_HF ≥ E_exact (variational bound) | test:`test_l1_oracle.py::test_discrete_hf_is_a_variational_bound`, test:`test_l1_oracle.py::test_discrete_hf_is_exact_at_u0` | 10⁻¹² |
+| 9 | Two sites: the self-consistency closes, E_UHF = −U/2 − 4V²/U, half of the exchange at every U | lean:`uhf_level`, lean:`uhf_selfconsistent`, lean:`uhf_energy`, lean:`half_exchange`; test:`test_l1_oracle.py::test_two_site_half_the_exchange` | exact |
+| 10 | Fortran and Pascal reproduce the oracle | test:`test_l1_backends.py::test_fortran_golden_l1`, test:`test_l1_backends.py::test_pascal_golden_l1` | 64 ε √160 × the condition of each quantity; worst 1 % of it |
+
 ## References
 
 Anderson, P. W. (1961). Localized magnetic states in metals. *Physical Review* 124, 41.

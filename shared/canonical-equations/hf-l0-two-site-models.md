@@ -89,6 +89,22 @@ In the symmetric Anderson model the poles come in ± pairs with equal weights. A
 | Formal | HF-L0-3, 4, 6, 7 as theorems over any linearly ordered field (`shared/formal/HfTwoSite.lean`: `dimer_*`, `and_*`); the Lean matrix equals the oracle's sector Hamiltonian | Lean 4.36.0, standard axioms only; `tests/test_formal.py` |
 | Mutation | no ordering sign; U on n instead of n↑n↓; wrong Jacobi update; wrong pole sign | each must fail the golden test (checked when the tolerance rule was set) |
 
+## Derivation ledger (L0)
+
+Kinds as in the L2 ledger: **premise**, **lean** (core Lean, `shared/formal/HfTwoSite.lean`), **mathlib**, **test** (with its bound). A step marked *candidate* is checked numerically today and is provable with Mathlib; it is listed so that the order of future proofs is visible.
+
+| # | Step | Secured by | Bound |
+|---|---|---|---|
+| 1 | The cluster Hamiltonian HF-L0-1 | premise (model definition: Hubbard 1963, Anderson 1961) | — |
+| 2 | Fock space, ordering sign, sectors | test:`test_l0_oracle.py::test_hamiltonian_symmetric_and_sum_rule`, test:`test_l0_oracle.py::test_fermion_sign_matters_on_the_ring` | exact (integer matrices) |
+| 3 | The (N = 2, 2S_z = 0) matrix of two sites is the matrix of the proofs | test:`test_formal.py::test_lean_premise_is_the_oracle_matrix` | exact, 50 random points |
+| 4 | Dimer eigenpairs, ground state lowest for either sign of U | lean:`dimer_ground`, lean:`dimer_upper`, lean:`dimer_triplet`, lean:`dimer_ionic`, lean:`dimer_orthogonal`, lean:`dimer_roots`, lean:`dimer_lowest` | exact |
+| 5 | Dimer double occupancy | lean:`dimer_docc` | exact |
+| 6 | Two-site Anderson ground state and triplet | lean:`and_ground`, lean:`and_triplet` | exact |
+| 7 | Splitting identity and bounds 8V²U/(U² + 16V²) ≤ D ≤ 8V²/U | lean:`and_exchange_identity`, lean:`and_exchange_nonneg`, lean:`and_exchange_bounds` | exact |
+| 8 | The oracle's numbers equal the closed forms | test:`test_l0_oracle.py::test_hubbard_dimer_closed_forms`, test:`test_l0_oracle.py::test_anderson_symmetric_closed_forms`, test:`test_l0_oracle.py::test_anderson_exchange_is_schrieffer_wolff` | 10⁻¹² max(1, U); the ratio to 8V²/U within 100 V²/U² |
+| 9 | Fortran and Pascal reproduce the oracle | test:`test_l0_backends.py::test_fortran_golden`, test:`test_l0_backends.py::test_pascal_golden` | 64 ε √n ‖H‖ (energies), ‖H‖/gap more for eigenvector quantities |
+
 ## References
 
 Anderson, P. W. (1961). Localized magnetic states in metals. *Physical Review* 124, 41.

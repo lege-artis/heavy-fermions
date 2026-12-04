@@ -1,7 +1,9 @@
-# Makefile -- heavy-fermions Pascal backend (levels L0 and L1). Requires fpc in PATH.
-#   make test      build and run both golden tests against shared/golden-vectors
+# Makefile -- heavy-fermions Pascal backend (levels L0 .. L3). Requires fpc in PATH.
+#   make test      build and run the golden tests against shared/golden-vectors
 #   make test-l0   level L0 only (exact diagonalisation)
 #   make test-l1   level L1 only (Hartree-Fock)
+#   make test-l2   level L2 only (Schrieffer-Wolff, scaling, T_K)
+#   make test-l3   level L3 only (numerical renormalisation group: thermodynamics, spectral function)
 #   make clean
 FPC      ?= fpc
 # Reference build flags (no perf flags): range, overflow, I/O checks, large stack;
@@ -18,15 +20,34 @@ $(BUILD)/test_l1_golden: src/hf_ed.pas src/hf_mf.pas tests/test_l1_golden.pas
 	mkdir -p $(BUILD)
 	$(FPC) $(FPCFLAGS) tests/test_l1_golden.pas
 
+$(BUILD)/test_l2_golden: src/hf_ed.pas src/hf_mf.pas src/hf_kondo.pas tests/test_l2_golden.pas
+	mkdir -p $(BUILD)
+	$(FPC) $(FPCFLAGS) tests/test_l2_golden.pas
+
 test-l0: $(BUILD)/test_l0_golden
 	./$(BUILD)/test_l0_golden $(GOLDEN)/l0-clusters.dat
 
 test-l1: $(BUILD)/test_l1_golden
 	./$(BUILD)/test_l1_golden $(GOLDEN)/l1-hartree-fock.dat
 
-test: test-l0 test-l1
+$(BUILD)/test_l3_golden: src/hf_ed.pas src/hf_nrg.pas tests/test_l3_golden.pas
+	mkdir -p $(BUILD)
+	$(FPC) $(FPCFLAGS) tests/test_l3_golden.pas
+
+$(BUILD)/test_l3_spectral_golden: src/hf_ed.pas src/hf_nrg.pas tests/test_l3_spectral_golden.pas
+	mkdir -p $(BUILD)
+	$(FPC) $(FPCFLAGS) tests/test_l3_spectral_golden.pas
+
+test-l2: $(BUILD)/test_l2_golden
+	./$(BUILD)/test_l2_golden $(GOLDEN)/l2-kondo.dat
+
+test-l3: $(BUILD)/test_l3_golden $(BUILD)/test_l3_spectral_golden
+	./$(BUILD)/test_l3_golden $(GOLDEN)/l3-nrg.dat
+	./$(BUILD)/test_l3_spectral_golden $(GOLDEN)/l3-spectral.dat
+
+test: test-l0 test-l1 test-l2 test-l3
 
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: test test-l0 test-l1 clean
+.PHONY: test test-l0 test-l1 test-l2 test-l3 clean
