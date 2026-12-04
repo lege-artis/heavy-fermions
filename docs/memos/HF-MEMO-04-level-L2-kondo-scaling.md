@@ -33,7 +33,7 @@ The step from the Anderson impurity (L1) to the Kondo model: the Schrieffer–Wo
 - **Perturbative in V and in g.** Nothing here reaches the strong-coupling regime below T_K. The flow is stopped by the divergence (one loop) or by a truncation artefact (two loops).
 - **No resistivity as a function of T.** The third-order logarithm is shown as a property of the flow, not computed as a transport coefficient.
 - **No potential scattering, no asymmetric T_K.** The potential-scattering term of Schrieffer–Wolff and Haldane's level renormalisation away from the symmetric point are not included.
-- **Textbook anchors unchecked** (Hewson ch. 3; the section of Numerical Recipes 1986 for RK4), doctrine C3.
+- **Textbook anchors partly checked** (2026-12-01): Hewson's chapter titles against the publisher's contents (ch. 3 "The Kondo Problem", ch. 4 "Renormalization Group Calculations"); which of the two holds the two-loop equation, and the section of Numerical Recipes 1986 for RK4, need the printed books, doctrine C3.
 - **Formal layer without analysis.** The invariance of T_K involves exp and ln; it is checked numerically, not proved. Core Lean has no real numbers; Mathlib would be needed.
 
 ## 5. Next

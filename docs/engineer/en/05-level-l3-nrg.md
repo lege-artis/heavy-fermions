@@ -23,6 +23,8 @@ The single-impurity Anderson model (ε_d, U, a flat band of half-width 1, hybrid
 
 **Thermodynamics from all states.** The states discarded at step N are still eigenstates of H_N; using them for T χ at T_N removes most of the truncation error (the free chain against its exact sum: 2·10⁻³ at E_max = 7, against 3·10⁻² with the kept states alone).
 
+**A second oracle with the spin symmetry.** `hf_nrg_su2.py` runs the same iteration on multiplets (charge Q, total spin S) with reduced matrix elements. It equals `hf_nrg.py` state for state wherever both keep the same states (`tests/test_l3_su2.py`), runs 3–4 times faster, and reaches E_max = 15 and Λ = 2. The backends keep the U(1) iteration.
+
 **Spectral function.** `broaden` conserves each pole's weight; a constant density comes out multiplied by e^{−b²/4}. `a_smoothed` averages over one log-period of the poles and removes that factor: it is the estimator of A(0) and of the line shape.
 
 ## Golden vectors and tolerance
@@ -41,6 +43,7 @@ The tolerances are measured, not derived: `tools/make_golden.py` reruns the orac
 
 ```sh
 python -m pytest tests/test_l3_oracle.py tests/test_l3_backends.py   # 42 + 4; about a minute
+python -m pytest tests/test_l3_su2.py                                # 18: the SU(2) oracle against the U(1) one
 cd backends/fortran && make test-l3                                  # RESULT: PASS 4/4, then 3/3
 python examples/shad/c4-below-the-kondo-temperature/main.py         # the numbers of shad chapter 04
 ```

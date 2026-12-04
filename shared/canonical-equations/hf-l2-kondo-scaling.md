@@ -132,5 +132,5 @@ Kondo, J. (1964). Resistance minimum in dilute magnetic alloys. *Progress of The
 Schrieffer, J. R., and Wolff, P. A. (1966). Relation between the Anderson and Kondo Hamiltonians. *Physical Review* 149, 491.
 Anderson, P. W. (1970). A poor man's derivation of scaling laws for the Kondo problem. *Journal of Physics C* 3, 2436.
 Haldane, F. D. M. (1978). Scaling theory of the asymmetric Anderson model. *Physical Review Letters* 40, 416.
-Hewson, A. C. (1993). *The Kondo Problem to Heavy Fermions.* Cambridge University Press. Chapter 3: poor man's scaling, the two-loop T_K (section and equation anchors to be checked against the printed book).
+Hewson, A. C. (1993). *The Kondo Problem to Heavy Fermions.* Cambridge University Press. Chapter 3: poor man's scaling, the two-loop T_K. Chapter titles checked against the publisher's contents (ch. 3 "The Kondo Problem", ch. 4 "Renormalization Group Calculations"); which of the two holds the two-loop equation, and its section and equation number, are to be checked against the printed book.
 Press, W. H., Flannery, B. P., Teukolsky, S. A., and Vetterling, W. T. (1986). *Numerical Recipes.* Cambridge University Press. §4.5 (Gauss–Legendre), §15.1 (Runge–Kutta; section number of the 1986 edition to be checked).

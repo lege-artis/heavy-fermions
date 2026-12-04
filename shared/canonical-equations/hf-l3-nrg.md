@@ -12,7 +12,7 @@ The band is cut into intervals Λ^{−(n+1)} < |ε| < Λ^{−n}, n = 0, 1, 2, �
 
 A_Λ = ½ ln Λ · (1 + 1/Λ)/(1 − 1/Λ),
 
-which tends to 1 as Λ → 1 (1.0397, 1.0690, 1.0986 at Λ = 2, 2.5, 3). The chain run with Γ describes the continuum with Γ/A_Λ; to compute the continuum model at Γ, the chain is run with Γ A_Λ (Bulla, Costi and Pruschke 2008; anchor to be checked).
+which tends to 1 as Λ → 1 (1.0397, 1.0690, 1.0986 at Λ = 2, 2.5, 3). The chain run with Γ describes the continuum with Γ/A_Λ; to compute the continuum model at Γ, the chain is run with Γ A_Λ (Bulla, Costi and Pruschke 2008, eq. (22), §II.B).
 
 *Code:* `a_lambda` (all three implementations: `shared/physics/hf_nrg.py`, `backends/fortran/src/hf_nrg.f90`, `backends/pascal/src/hf_nrg.pas` `ALambda`). *Test:* `tests/test_l3_oracle.py::test_kondo_temperature_is_independent_of_lambda`.
 
@@ -24,7 +24,7 @@ H = H_imp + V₀ Σ_s (f†₀s d_s + h.c.) + Σ_{n≥0} t_n Σ_s (f†_ns f_{n+
 
 V₀ = √(2Γ/π),  t_n = (1 + 1/Λ)(1 − Λ^{−(n+1)}) / (2 √(1 − Λ^{−(2n+1)}) √(1 − Λ^{−(2n+3)})) · Λ^{−n/2}
 
-for the flat band (Bulla et al. 2008, eqs. 32–36; anchor to be checked). The hoppings fall off as (1 + 1/Λ)/2 · Λ^{−n/2}: site n carries the energy scale Λ^{−n/2}, and adding it refines the spectrum by that factor.
+for the flat band (Bulla et al. 2008: t_n eq. (32), its large-n form eq. (33), the coupling √(ξ₀/π) = V eq. (25), §II.C; H_N and the recursion eqs. (35)–(36), §II.D). The hoppings fall off as (1 + 1/Λ)/2 · Λ^{−n/2}: site n carries the energy scale Λ^{−n/2}, and adding it refines the spectrum by that factor.
 
 *Code:* `wilson_hopping`, `impurity_coupling`. *Test:* `::test_wilson_hoppings_large_n`; `::test_u0_levels_are_sums_of_one_particle_levels` (the chain at U = 0 against its one-particle levels).
 
@@ -48,7 +48,9 @@ The charge Q and 2S_z are conserved; H_{N+1} is built and diagonalised block by 
 
 The matrices ⟨w′|f†_{N+1,s}|w⟩ in the new eigenbasis are what the next step needs; they are carried block by block, from (Q, 2S_z) to (Q + 1, 2S_z ± 1).
 
-*Code:* `_add_site`; `add_site`; `AddSite`. Eigensolver of the backends: Householder tridiagonalisation and implicit QL (Wilkinson and Reinsch 1971, II/2 and II/4; EISPACK). *Test:* `::test_spectrum_equals_exact_diagonalisation`; `::test_flow_to_the_strong_coupling_fixed_point`.
+**With the spin symmetry.** H commutes with the total spin, so a block can be labelled by (Q, S) and hold one entry per multiplet. Operators are then stored as reduced matrix elements, ⟨r′ S′ m′| f†_σ |r S m⟩ = ⟨S m; ½ σ | S′ m′⟩ ⟨r′‖f†‖r⟩. The new site couples to S_r as 0, as a doublet (to S_r ± ½) or as the pair. The coefficients of the hopping and of the new site's f† follow from the highest-weight states expanded in the product basis with Clebsch–Gordan coefficients, and the fermion sign is the one above. This second oracle reproduces the first state for state wherever both keep the same states. Its blocks are a factor 2–3 smaller and it runs 3–4 times faster, which brings Λ = 2 and E_max = 15 within reach.
+
+*Code:* `_add_site`; `add_site`; `AddSite`; with SU(2): `shared/physics/hf_nrg_su2.py` (oracle only). Eigensolver of the backends: Householder tridiagonalisation and implicit QL (Wilkinson and Reinsch 1971, II/2 and II/4; EISPACK). *Test:* `::test_spectrum_equals_exact_diagonalisation`; `::test_flow_to_the_strong_coupling_fixed_point`; `tests/test_l3_su2.py` (the SU(2) iteration against this one, untruncated and truncated).
 
 ## HF-L3-5. Truncation by energy
 
@@ -145,6 +147,7 @@ At T = 0 the impurity of a Fermi liquid obeys Friedel's sum rule (Langreth 1966)
 | 15 | The broadening multiplies a constant density by e^{−b²/4} | test:`test_l3_oracle.py::test_broadening_bias_is_exp_minus_b2_over_4` | 0.2 % |
 | 16 | Friedel's sum rule holds; the resonant level is exact | premise (Langreth 1966); test:`test_l3_oracle.py::test_friedel_sum_rule`, test:`test_l3_oracle.py::test_resonant_level_height_is_exact` | 0.5 %, 1 % |
 | 17 | The Kondo resonance has the width T_K | test:`test_l3_oracle.py::test_kondo_resonance_width_scales_with_t_k` | 10 % |
+| 18 | The SU(2) iteration (reduced matrix elements, Clebsch–Gordan recoupling) equals the U(1) one | test:`test_l3_su2.py::test_su2_spectrum_equals_u1_untruncated`, test:`test_l3_su2.py::test_su2_truncated_run_equals_u1` | 10⁻¹³; T_K to 10⁻¹⁰ |
 
 What stays outside: the premises 1, 2, 7, 11, 14 and 16 (the discretisation and its correction, the thermodynamic convention, Haldane's form, the patching and broadening scheme, Friedel's sum rule as a theorem of Fermi liquids), and the truncation itself, which is bounded by convergence in E_max, not by a theorem.
 
@@ -153,7 +156,7 @@ What stays outside: the premises 1, 2, 7, 11, 14 and 16 (the discretisation and 
 Wilson, K. G. (1975). The renormalization group: critical phenomena and the Kondo problem. *Reviews of Modern Physics* 47, 773.
 Krishna-murthy, H. R., Wilkins, J. W., and Wilson, K. G. (1980). Renormalization-group approach to the Anderson model of dilute magnetic alloys. I. Static properties for the symmetric case. *Physical Review B* 21, 1003.
 Haldane, F. D. M. (1978). Scaling theory of the asymmetric Anderson model. *Physical Review Letters* 40, 416.
-Bulla, R., Costi, T. A., and Pruschke, T. (2008). Numerical renormalization group method for quantum impurity systems. *Reviews of Modern Physics* 80, 395. (Equation anchors to be checked against the printed paper.)
+Bulla, R., Costi, T. A., and Pruschke, T. (2008). Numerical renormalization group method for quantum impurity systems. *Reviews of Modern Physics* 80, 395. Equation numbers checked on 2026-12-01 in the arXiv version cond-mat/0701105 dated 5 February 2008 (eqs. (22), (25), (32), (33), (35), (36); §III.A.3 for 4T_K χ_imp(0) = 0.413 and R_W = 2, both after Wilson 1975); the printed version is not compared.
 Langreth, D. C. (1966). Friedel sum rule for Anderson's model of localized impurity states. *Physical Review* 150, 516.
 Sakai, O., Shimizu, Y., and Kasuya, T. (1989). Single-particle and magnetic excitation spectra of degenerate Anderson model with finite f-f Coulomb interaction. *Journal of the Physical Society of Japan* 58, 3666.
 Costi, T. A., Hewson, A. C., and Zlatić, V. (1994). Transport coefficients of the Anderson model via the numerical renormalization group. *Journal of Physics: Condensed Matter* 6, 2519.

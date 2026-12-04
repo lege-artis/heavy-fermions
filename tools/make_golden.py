@@ -33,6 +33,9 @@ Level L3: runs shared/physics/hf_nrg.py (the NRG iteration, T chi_imp, Wilson's 
 l3-nrg.json / .dat; layout and the measured tolerances in write_l3 below. The dynamics (the impurity spectral
 function) go to l3-spectral.json / .dat, write_l3_spectral below.
 
+Level L4: runs shared/physics/hf_pam.py (the periodic Anderson model in the slave-boson mean field) and writes
+l4-pam.json / .dat; layout and tolerances in write_l4 below.
+
 Level L1: runs shared/physics/hf_mf.py (unrestricted Hartree-Fock, continuum and discrete
 baths) and writes l1-hartree-fock.json / .dat; the .dat layout is documented in
 write_l1 below. The L0 files are not changed by the L1 part.
@@ -52,6 +55,7 @@ import hf_ed as ed  # noqa: E402
 import hf_mf as mf  # noqa: E402
 import hf_kondo as kd  # noqa: E402
 import hf_nrg as nrg  # noqa: E402
+import hf_pam as pm  # noqa: E402
 import numpy as np  # noqa: E402
 
 OUT = ROOT / "shared" / "golden-vectors"
@@ -518,9 +522,71 @@ def write_l3_spectral():
     print(f"wrote {len(js)} spectral cases to l3-spectral.json and .dat")
 
 
+# name, eps_f, V, n (electrons per site); D = 1
+L4_CASES = [
+    ("mixed-valence", -0.3, 0.3, 1.8),
+    ("intermediate", -0.5, 0.4, 1.6),
+    ("kondo", -0.8, 0.3, 1.8),
+    ("deep-kondo", -1.2, 0.3, 1.8),
+    ("kondo-low-density", -1.0, 0.25, 1.6),
+    ("near-empty", 0.8, 0.2, 1.2),
+]
+L4_PERTURB = 4          # relative perturbation of the inputs, in units of eps, for the measured tolerances
+
+
+def _l4_numbers(ef0, v, n):
+    s = pm.solve(ef0, v, n)
+    direct, indirect = pm.gaps(s)
+    return [s.r, s.ef, s.mu, s.lam, s.n_f, pm.coherence_scale(s), pm.mass_ratio(s), direct, indirect]
+
+
+L4_NAMES = ["r", "eps_f_tilde", "mu", "lambda", "n_f", "t_star", "mass_ratio", "gap_direct", "gap_indirect"]
+
+
+def write_l4():
+    """.dat layout (whitespace-separated):
+
+    HF-L4-GOLDEN 1
+    ncase nquantity
+    per case:
+      name
+      eps_f V n
+      r  eps_f~  mu  lambda  n_f  T*  m*/m  gap_direct  gap_indirect
+      the same nine relative tolerances
+
+    Tolerances (doctrine C2): the oracle is rerun with eps_f, V and n perturbed by up to L4_PERTURB eps (three
+    seeds); the tolerance of each quantity is 64 times its largest relative change, floored at 64 eps. They carry
+    the conditioning of each quantity at the solution (m*/m and T* in the deep Kondo case most).
+    """
+    eps = np.finfo(float).eps
+    dat = ["HF-L4-GOLDEN 1", f"{len(L4_CASES)} {len(L4_NAMES)}"]
+    js = []
+    for name, ef0, v, n in L4_CASES:
+        ref = _l4_numbers(ef0, v, n)
+        worst = [0.0] * len(ref)
+        for seed in NRG_SEEDS:
+            rng = np.random.default_rng(seed)
+            k = 1 + L4_PERTURB * eps * rng.uniform(-1, 1, 3)
+            got = _l4_numbers(ef0 * k[0], v * k[1], n * k[2])
+            worst = [max(w, abs(g / r - 1)) for w, g, r in zip(worst, got, ref)]
+        tol = [max(64 * w, 64 * eps) for w in worst]
+        dat += [name, f"{fmt(ef0)} {fmt(v)} {fmt(n)}", " ".join(fmt(x) for x in ref), " ".join(fmt(t) for t in tol)]
+        js.append({"name": name, "eps_f": ef0, "v": v, "n": n, **dict(zip(L4_NAMES, ref)),
+                   "tolerance_rel": dict(zip(L4_NAMES, tol))})
+        print(f"  {name}: n_f {ref[4]:.6f} T* {ref[5]:.3e} m*/m {ref[6]:.3g}; worst tolerance {max(tol):.1e}")
+    doc = {"schema": "hf-l4-golden/1", "generator": "tools/make_golden.py with shared/physics/hf_pam.py",
+           "conventions": {"model": "periodic Anderson, U = infinity, N = 2, flat band D = 1, local V",
+                           "mean_field": "slave boson b -> r, constraint n_f + r^2 = 1, lambda; fixed n per site"},
+           "quantities": L4_NAMES, "cases": js}
+    (OUT / "l4-pam.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="ascii")
+    (OUT / "l4-pam.dat").write_text("\n".join(dat) + "\n", encoding="ascii")
+    print(f"wrote {len(js)} cases to l4-pam.json and .dat")
+
+
 if __name__ == "__main__":
     main()
     write_l1()
     write_l2()
     write_l3()
     write_l3_spectral()
+    write_l4()

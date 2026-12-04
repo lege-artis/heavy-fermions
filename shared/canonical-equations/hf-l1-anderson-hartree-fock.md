@@ -193,7 +193,7 @@ Kinds as in the L2 ledger; *candidate*: checked numerically today, provable with
 ## References
 
 Anderson, P. W. (1961). Localized magnetic states in metals. *Physical Review* 124, 41.
-Hewson, A. C. (1993). *The Kondo Problem to Heavy Fermions.* Cambridge University Press. Chapter 1: the Anderson model and its mean-field theory (section and equation anchors to be checked against the printed book).
+Hewson, A. C. (1993). *The Kondo Problem to Heavy Fermions.* Cambridge University Press. Chapter 1 ("Models of Magnetic Impurities", title checked against the publisher's contents): the Anderson model and its mean-field theory (section and equation anchors to be checked against the printed book).
 Coleman, P. (2015). *Introduction to Many-Body Physics.* Cambridge University Press.
 Press, W. H., Flannery, B. P., Teukolsky, S. A., and Vetterling, W. T. (1986). *Numerical Recipes.* Cambridge University Press. §4.5 (Gauss–Legendre nodes, GAULEG), §9.1 (bisection, RTBIS).
 Parlett, B. N. (1998). *The Symmetric Eigenvalue Problem.* SIAM.

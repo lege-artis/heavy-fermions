@@ -1,9 +1,10 @@
-# Makefile -- heavy-fermions Pascal backend (levels L0 .. L3). Requires fpc in PATH.
+# Makefile -- heavy-fermions Pascal backend (levels L0 .. L4). Requires fpc in PATH.
 #   make test      build and run the golden tests against shared/golden-vectors
 #   make test-l0   level L0 only (exact diagonalisation)
 #   make test-l1   level L1 only (Hartree-Fock)
 #   make test-l2   level L2 only (Schrieffer-Wolff, scaling, T_K)
 #   make test-l3   level L3 only (numerical renormalisation group: thermodynamics, spectral function)
+#   make test-l4   level L4 only (periodic Anderson model, slave-boson mean field)
 #   make clean
 FPC      ?= fpc
 # Reference build flags (no perf flags): range, overflow, I/O checks, large stack;
@@ -45,9 +46,16 @@ test-l3: $(BUILD)/test_l3_golden $(BUILD)/test_l3_spectral_golden
 	./$(BUILD)/test_l3_golden $(GOLDEN)/l3-nrg.dat
 	./$(BUILD)/test_l3_spectral_golden $(GOLDEN)/l3-spectral.dat
 
-test: test-l0 test-l1 test-l2 test-l3
+$(BUILD)/test_l4_golden: src/hf_pam.pas tests/test_l4_golden.pas
+	mkdir -p $(BUILD)
+	$(FPC) $(FPCFLAGS) tests/test_l4_golden.pas
+
+test-l4: $(BUILD)/test_l4_golden
+	./$(BUILD)/test_l4_golden $(GOLDEN)/l4-pam.dat
+
+test: test-l0 test-l1 test-l2 test-l3 test-l4
 
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: test test-l0 test-l1 test-l2 test-l3 clean
+.PHONY: test test-l0 test-l1 test-l2 test-l3 test-l4 clean
