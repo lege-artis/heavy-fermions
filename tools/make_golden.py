@@ -33,6 +33,9 @@ Level L3: runs shared/physics/hf_nrg.py (the NRG iteration, T chi_imp, Wilson's 
 l3-nrg.json / .dat; layout and the measured tolerances in write_l3 below. The dynamics (the impurity spectral
 function) go to l3-spectral.json / .dat, write_l3_spectral below.
 
+Level L3 with the spin SU(2) symmetry: runs shared/physics/hf_nrg_su2.py and writes l3-su2.json / .dat
+(write_l3_su2 below).
+
 Level L4: runs shared/physics/hf_pam.py (the periodic Anderson model in the slave-boson mean field) and writes
 l4-pam.json / .dat; layout and tolerances in write_l4 below.
 
@@ -56,6 +59,8 @@ import hf_mf as mf  # noqa: E402
 import hf_kondo as kd  # noqa: E402
 import hf_nrg as nrg  # noqa: E402
 import hf_pam as pm  # noqa: E402
+import hf_nrg_su2 as su  # noqa: E402
+import hf_two_imp as ti  # noqa: E402
 import numpy as np  # noqa: E402
 
 OUT = ROOT / "shared" / "golden-vectors"
@@ -522,6 +527,92 @@ def write_l3_spectral():
     print(f"wrote {len(js)} spectral cases to l3-spectral.json and .dat")
 
 
+# name, eps_d, U, Gamma (on the chain), Lambda, nmax, E_max; cap su.NKEEP_CAP multiplets
+L3SU2_CASES = [
+    ("kondo-symmetric", -0.15, 0.3, 0.05, 3.0, 24, 8.0),
+    ("kondo-asymmetric", -0.1, 0.4, 0.04, 2.5, 22, 7.0),
+    ("mixed-valence", -0.05, 0.2, 0.08, 3.0, 18, 6.0),
+    ("lambda-2", -0.15, 0.3, 0.05, 2.0, 30, 6.0),
+]
+
+
+def _l3su2_numbers(c):
+    name, e, u, g, lam, nmax, emax = c
+    imp = su.run(e, u, g, lam=lam, nmax=nmax, emax=emax)
+    free = su.run(0.0, 0.0, 0.0, lam=lam, nmax=nmax, emax=emax, impurity=False)
+    ts, tc = su.impurity_susceptibility(e, u, g, lam=lam, nmax=nmax, emax=emax)
+    try:
+        tk = nrg.kondo_temperature_wilson(ts, tc)
+    except ValueError:
+        tk = None
+    low = [np.pad(st.all_energies[:NRG_NLOW], (0, max(0, NRG_NLOW - len(st.all_energies)))) for st in imp]
+    return imp, free, ts, tc, tk, low
+
+
+def write_l3_su2():
+    """.dat layout (whitespace-separated):
+
+    HF-L3SU2-GOLDEN 1
+    ncase nlow cap
+    per case:
+      name
+      eps_d U Gamma Lambda nmax E_max
+      tol_e tol_c tol_tk        (absolute on energies, absolute on T chi_imp, relative on T_K)
+      nmax + 1 lines:  n  nmult  nstates  nkept  T chi_imp(n)  E_1 .. E_nlow
+                       (multiplets of H_n, states = sum of 2S + 1, multiplets kept; the lowest multiplet energies,
+                       ground state 0, padded with 0)
+      has_tk  T_K
+
+    Tolerances as write_l3: the oracle is rerun under the rounding model of hf_nrg.ROUNDING_NOISE (which
+    hf_nrg_su2 reads too) for three seeds; NRG_TOL_FACTOR times the largest change, floored at 64 eps. The
+    multiplet counts must not move under the model, and are compared exactly.
+    """
+    eps = np.finfo(float).eps
+    dat = ["HF-L3SU2-GOLDEN 1", f"{len(L3SU2_CASES)} {NRG_NLOW} {su.NKEEP_CAP}"]
+    js = []
+    for c in L3SU2_CASES:
+        name, e, u, g, lam, nmax, emax = c
+        imp, free, ts, tc, tk, low = _l3su2_numbers(c)
+        _check_cut(name, imp, emax, su.NKEEP_CAP)
+        _check_cut(name + "/free", free, emax, su.NKEEP_CAP)
+        de = dc = dt = 0.0
+        for seed in NRG_SEEDS:
+            nrg.ROUNDING_NOISE = np.random.default_rng(seed)
+            try:
+                imp2, _, _, tc2, tk2, low2 = _l3su2_numbers(c)
+            finally:
+                nrg.ROUNDING_NOISE = None
+            assert [len(a.energies) for a in imp] == [len(b.energies) for b in imp2], (name, "counts move")
+            de = max(de, max(np.abs(a - b).max() for a, b in zip(low, low2)))
+            dc = max(dc, np.abs(tc - tc2).max())
+            if tk is not None:
+                dt = max(dt, abs(tk2 / tk - 1))
+        tol_e = max(NRG_TOL_FACTOR * de, 64 * eps * max(emax, 1.0))
+        tol_c = max(NRG_TOL_FACTOR * dc, 64 * eps)
+        tol_tk = max(NRG_TOL_FACTOR * dt, 64 * eps) if tk is not None else 0.0
+        dat += [name, f"{fmt(e)} {fmt(u)} {fmt(g)} {fmt(lam)} {nmax} {fmt(emax)}",
+                f"{fmt(tol_e)} {fmt(tol_c)} {fmt(tol_tk)}"]
+        for st, x, lo in zip(imp, tc, low):
+            dat.append(f"{st.n} {st.nmult} {st.nstates} {len(st.energies)} {fmt(x)} " + " ".join(fmt(v) for v in lo))
+        dat.append(f"{0 if tk is None else 1} {fmt(0.0 if tk is None else tk)}")
+        js.append({"name": name, "eps_d": e, "u": u, "gamma": g, "lam": lam, "nmax": nmax, "emax": emax,
+                   "cap": su.NKEEP_CAP, "tol_e": tol_e, "tol_c": tol_c, "tol_tk": tol_tk,
+                   "sensitivity": {"energies": de, "t_chi_imp": dc, "t_k_rel": dt},
+                   "nmult": [st.nmult for st in imp], "nstates": [st.nstates for st in imp],
+                   "nkept": [len(st.energies) for st in imp], "t_chi_imp": [float(x) for x in tc],
+                   "lowest": [[float(v) for v in lo] for lo in low], "t_k": tk})
+        print(f"  {name}: tol_e {tol_e:.1e} tol_c {tol_c:.1e} tol_tk {tol_tk:.1e} (sensitivities {de:.1e} {dc:.1e} {dt:.1e})")
+    doc = {"schema": "hf-l3su2-golden/1",
+           "generator": "tools/make_golden.py with shared/physics/hf_nrg_su2.py (numpy eigh, block by block)",
+           "conventions": {"blocks": "charge Q and total spin S; one entry per multiplet; reduced matrix elements",
+                           "chain": "as l3-nrg", "thermodynamics": "beta_bar 0.6, all multiplets of H_N weighted by 2S+1",
+                           "t_k": "Wilson: T chi_imp(T_K) = 0.0701 on the even-odd averaged curve"},
+           "nlow": NRG_NLOW, "tol_factor": NRG_TOL_FACTOR, "cases": js}
+    (OUT / "l3-su2.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="ascii")
+    (OUT / "l3-su2.dat").write_text("\n".join(dat) + "\n", encoding="ascii")
+    print(f"wrote {len(js)} SU(2) NRG cases to l3-su2.json and .dat")
+
+
 # name, eps_f, V, n (electrons per site); D = 1
 L4_CASES = [
     ("mixed-valence", -0.3, 0.3, 1.8),
@@ -583,10 +674,98 @@ def write_l4():
     print(f"wrote {len(js)} cases to l4-pam.json and .dat")
 
 
+# -- level L5: two Kondo spins on a chain, the RKKY coupling, Doniach's crossing ----------------------------------
+
+L5_CASES = [            # (name, chain length, sites, J_K); t = 1, half filling
+    ("odd-1-weak", 4, (0, 1), 0.3),
+    ("odd-1-strong", 4, (0, 1), 1.0),
+    ("even-2-weak", 4, (0, 2), 0.3),
+    ("even-2-screened", 4, (0, 2), 3.0),
+    ("odd-3-mid", 4, (0, 3), 1.0),
+    ("odd-3-screened", 4, (0, 3), 3.0),
+]
+L5_NAMES = ["e0", "spin", "s1s2", "e_singlet", "e_triplet", "j_rkky"]
+L5_DONIACH = [1e-4, 1e-2, 0.1, 0.5]     # values of c; the crossing on both real branches of W
+L5_PERTURB = 4
+
+
+def _l5_numbers(nchain, sites, t, jk):
+    r = ti.two_impurity(nchain, t, jk, sites)
+    jr, jr1 = ti.rkky_chain(nchain, t, jk, sites, l1=True)
+    return [r.e0, float(r.spin), r.s1s2, r.e_singlet, r.e_triplet, jr], r, jr1
+
+
+def write_l5():
+    """.dat layout (whitespace-separated):
+
+    HF-L5-GOLDEN 1
+    ncase nquantity
+    per case:
+      name
+      nchain r1 r2 t J_K            (sites 0-based)
+      e0  spin  s1s2  e_singlet  e_triplet  j_rkky
+      the same six relative tolerances (spin: 0, compared exactly)
+    ndoniach
+    per Doniach case:
+      c  g_c(W_-1)  g_c(W_0)  tol_rel(W_-1)  tol_rel(W_0)
+
+    Tolerances (doctrine C2): the oracle is rerun with t and J_K perturbed by up to L5_PERTURB eps (three seeds);
+    the tolerance is 64 times the largest relative change, floored by the rounding scale of each quantity divided by
+    its modulus: 64 eps S sqrt(n) for the energies (S = 2t + J_K, n the dimension of the 2Sz = 0 sector, the bound of
+    an eigenvalue computed by rotations), the same over the gap to the next level for <S_1 . S_2> (an eigenvector),
+    and 64 eps times the sum of the moduli of the terms of J_RKKY. The Doniach crossings: 64 times the relative change
+    under c perturbed by L5_PERTURB eps, floored at 64 eps.
+    """
+    eps = np.finfo(float).eps
+    t = 1.0
+    dat = ["HF-L5-GOLDEN 1", f"{len(L5_CASES)} {len(L5_NAMES)}"]
+    js = []
+    for name, nchain, sites, jk in L5_CASES:
+        ref, r, jr1 = _l5_numbers(nchain, sites, t, jk)
+        worst = [0.0] * len(ref)
+        for seed in NRG_SEEDS:
+            rng = np.random.default_rng(seed)
+            k = 1 + L5_PERTURB * eps * rng.uniform(-1, 1, 2)
+            got, _, _ = _l5_numbers(nchain, sites, t * k[0], jk * k[1])
+            worst = [max(w, abs(g - x) / abs(x)) if x != 0 else max(w, abs(g)) for w, g, x in zip(worst, got, ref)]
+        scale = 64 * eps * (2 * t + jk) * np.sqrt(r.ndim0)
+        floors = [scale / abs(ref[0]), 0.0, scale / r.gap0 / abs(ref[2]), scale / abs(ref[3]), scale / abs(ref[4]),
+                  64 * eps * jr1 / abs(ref[5])]
+        tol = [0.0 if i == 1 else max(64 * w, f, 64 * eps) for i, (w, f) in enumerate(zip(worst, floors))]
+        dat += [name, f"{nchain} {sites[0]} {sites[1]} {fmt(t)} {fmt(jk)}",
+                " ".join(fmt(x) for x in ref), " ".join(fmt(x) for x in tol)]
+        js.append({"name": name, "nchain": nchain, "sites": list(sites), "t": t, "j_k": jk,
+                   **dict(zip(L5_NAMES, ref)), "tolerance_rel": dict(zip(L5_NAMES, tol))})
+        print(f"  {name}: S={int(ref[1])} <S1.S2>={ref[2]:+.4f} J_RKKY={ref[5]:+.3e}; worst tolerance {max(tol):.1e}")
+    dat.append(str(len(L5_DONIACH)))
+    jd = []
+    for c in L5_DONIACH:
+        g = [ti.doniach_crossing(c, -1), ti.doniach_crossing(c, 0)]
+        worst = [0.0, 0.0]
+        for seed in NRG_SEEDS:
+            rng = np.random.default_rng(seed)
+            cc = c * (1 + L5_PERTURB * eps * rng.uniform(-1, 1))
+            got = [ti.doniach_crossing(cc, -1), ti.doniach_crossing(cc, 0)]
+            worst = [max(w, abs(a / b - 1)) for w, a, b in zip(worst, got, g)]
+        tol = [max(64 * w, 64 * eps) for w in worst]
+        dat.append(" ".join(fmt(x) for x in [c, *g, *tol]))
+        jd.append({"c": c, "g_c": g[0], "g_c_second": g[1], "tolerance_rel": tol})
+    doc = {"schema": "hf-l5-golden/1", "generator": "tools/make_golden.py with shared/physics/hf_two_imp.py",
+           "conventions": {"model": "two Kondo spins on an open tight-binding chain, half filling, t = 1",
+                           "rkky": "second order in J_K from the orbitals of the chain (HF-L5-2)",
+                           "doniach": "T_K = D exp(-1/g) against T_RKKY = c D g^2 (HF-L5-4)"},
+           "quantities": L5_NAMES, "cases": js, "doniach": jd}
+    (OUT / "l5-two-impurities.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="ascii")
+    (OUT / "l5-two-impurities.dat").write_text("\n".join(dat) + "\n", encoding="ascii")
+    print(f"wrote {len(js)} cases and {len(jd)} Doniach crossings to l5-two-impurities.json and .dat")
+
+
 if __name__ == "__main__":
     main()
     write_l1()
     write_l2()
     write_l3()
     write_l3_spectral()
+    write_l3_su2()
     write_l4()
+    write_l5()

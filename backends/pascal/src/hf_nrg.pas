@@ -49,6 +49,7 @@ function WilsonHopping(n: LongInt; lam: Double): Double;
 function ImpurityCoupling(gamma: Double): Double;
 function ALambda(lam: Double): Double;
 procedure SymEigen(n: LongInt; var a: TMat; var w: TVec);
+procedure HeapSort(n: LongInt; var x: TVec);
 procedure NrgRun(eps_d, u, gamma, lam: Double; nmax: LongInt; emax: Double; cap: LongInt; impurity: Boolean;
                  nlow: LongInt; out tchi: TVec; out nstates, nkept: TIntArr; out elow: TMat);
 procedure ImpuritySusceptibility(eps_d, u, gamma, lam: Double; nmax: LongInt; emax: Double; cap: LongInt;

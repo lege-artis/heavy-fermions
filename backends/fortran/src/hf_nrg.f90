@@ -58,7 +58,7 @@ module hf_nrg
     real(dp), allocatable :: a(:, :)
   end type mat_t
 
-  public :: wilson_hopping, impurity_coupling, a_lambda, sym_eigen, nrg_run, impurity_susceptibility, &
+  public :: wilson_hopping, impurity_coupling, a_lambda, sym_eigen, heapsort, nrg_run, impurity_susceptibility, &
             broaden, a_smoothed, &
             averaged, kondo_temperature_wilson
 

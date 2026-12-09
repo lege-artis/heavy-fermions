@@ -25,6 +25,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+import hf_nrg as _nrg
 from hf_nrg import (BETA_BAR, DEGEN_TOL, EMAX, impurity_coupling, wilson_hopping)
 
 NKEEP_CAP = 4000        # multiplets
@@ -175,7 +176,12 @@ def _add_site(blocks, red, hop, scale):
                 if k != 0.0:
                     h[op:op + mp, o:o + m] += hop * k * r
                     h[o:o + m, op:op + mp] += hop * k * r.T
+        if _nrg.ROUNDING_NOISE is not None:            # the rounding model of hf_nrg.py, for the golden tolerances
+            x = _nrg.ROUNDING_NOISE.uniform(-1.0, 1.0, h.shape) * np.finfo(float).eps * np.abs(h).max()
+            h = h + (x + x.T) / 2
         e, v = np.linalg.eigh(h)
+        if _nrg.ROUNDING_NOISE is not None:
+            v = v + _nrg.ROUNDING_NOISE.uniform(-1.0, 1.0, v.shape) * np.finfo(float).eps * np.sqrt(len(e))
         new[key] = (e, v, segs)
     # reduced elements of the new site's f+ in the new eigenbasis
     nred = {}

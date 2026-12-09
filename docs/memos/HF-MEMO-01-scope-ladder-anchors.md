@@ -27,7 +27,7 @@ The physical question the ladder answers: how a lattice of local moments, each c
 | **L2** | Schrieffer–Wolff transformation; Kondo's third-order resistivity; poor man's scaling and T_K | Schrieffer–Wolff 1966; Kondo 1964; Anderson 1970; Hewson 1993 | Perturbative structure, the logarithm, the scaling equation integrated numerically; J = 8V²/U already in L0 | memo 3 |
 | **L3** | Impurity numerics: Lanczos ED on a logarithmically discretised bath (Wilson chain), an NRG-lite | Wilson 1975; Hewson 1993 | Kondo resonance at the Fermi level, T_K scaling, Friedel sum rule | memo 4 |
 | **L4** | Periodic Anderson model, slave-boson (large-N) mean field: renormalised f level, hybridisation gap, heavy bands, m*/m | Read–Newns 1983; Coleman 1984; Coleman 2015 | Lattice coherence, effective mass from the band curvature | memo 5; article 1; post 2 |
-| **L5** | Two impurities: RKKY against Kondo; the Doniach diagram | Doniach 1977; Hewson 1993 | The competition that decides magnetic order versus heavy Fermi liquid | memo 6 |
+| **L5** | Two impurities: RKKY against Kondo; the Doniach diagram | Doniach 1977; Jones and Varma 1987; Hewson 1993 | The competition that decides magnetic order versus heavy Fermi liquid | memo 6 |
 | **L6** | Dynamical mean-field theory with the ED impurity solver of L0/L3, for the Hubbard model and the PAM | Caffarel–Krauth 1994; Georges et al. 1996 | Self-consistent bath, Mott transition, heavy quasiparticle weight Z | memo 7; article 2 (capstone) |
 
 The ladder is deliberately cyclic at the end: L6's impurity solver is L0's exact diagonalisation with a bath fitted at every iteration, so the machinery validated on two sites is the machinery of the capstone.
@@ -54,6 +54,8 @@ Findings worth carrying up the ladder:
 *Status 2026-11-29:* levels L2 and L3 validated and released as v0.2.0 (memos HF-MEMO-04 and HF-MEMO-05; the memo numbers of the table above were planned before the levels were built). L3 delivers what the table names: the Kondo resonance at the Fermi level, the scaling of T_K, Friedel's sum rule.
 
 *Status 2026-11-30:* level L4 validated in code (memo HF-MEMO-06): the slave-boson mean field of the periodic Anderson model in the oracle and in both backends, with golden vectors. Chapters shad 05 and engineer 06; released as v0.3.0.
+
+*Status 2026-12-06:* level L5 validated in code (memo HF-MEMO-07): two Kondo spins on a chain by exact diagonalisation, the RKKY coupling at second order and Doniach's crossing, in the oracle and in both backends, with golden vectors. Chapters shad 06 and engineer 07; released as v0.4.0.
 
 1. L0 validated on a reference workstation: oracle tests, Fortran and Pascal golden runs on its compilers.
 2. L1: Hartree–Fock Anderson impurity with a flat band; closed forms for the symmetric-point moment and the critical U; Fortran and Pascal self-consistency loops; engineer and shad chapters 1. Publication of `lege-artis/heavy-fermions` v0.1.0 at its close.

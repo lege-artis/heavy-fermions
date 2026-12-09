@@ -249,7 +249,7 @@ def test_false_statements_do_not_compile(tmp_path, old, new, target):
 
 LEDGERS = [ROOT / "shared" / "canonical-equations" / f for f in
            ("hf-l0-two-site-models.md", "hf-l1-anderson-hartree-fock.md", "hf-l2-kondo-scaling.md", "hf-l3-nrg.md",
-            "hf-l4-pam.md")]
+            "hf-l4-pam.md", "hf-l5-two-impurities.md")]
 
 
 @pytest.mark.parametrize("ledger", LEDGERS, ids=lambda p: p.stem)

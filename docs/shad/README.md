@@ -12,7 +12,8 @@ The story-first documentation tier of lege-artis/heavy-fermions. It tells the ph
 | 03 | [The Kondo logarithm](03-the-kondo-logarithm.md) | v0.2.0 | Schrieffer–Wolff's exchange, the coupling that grows as the band is narrowed, Kondo's logarithm and the Kondo temperature |
 | 04 | [Below the Kondo temperature](04-below-the-kondo-temperature.md) | v0.2.0 | Wilson's numerical renormalisation group: the moment screened, T_K as the only scale, the Kondo resonance and Friedel's sum rule |
 | 05 | [Heavy bands](05-heavy-bands.md) | v0.3.0 | The periodic Anderson model in the slave-boson mean field: two bands and the hybridisation gap, the large Fermi surface, the mass as the inverse of the coherence scale, the lattice scale against the impurity's |
-| 06+ | Kondo against RKKY | queued | Two impurities and the Doniach diagram |
+| 06 | [Kondo against RKKY](06-kondo-against-rkky.md) | v0.4.0 | Two moments on a chain: the RKKY pair and its sign, Kondo screening of both, and Doniach's crossing of the two scales by Lambert's W |
+| 07+ | The lattice in dynamical mean field | queued | Level L6 |
 
 ## Example scripts
 
@@ -23,8 +24,9 @@ The figures of each chapter are rendered by a script in [`../../examples/shad/`]
 - [`c3-kondo-logarithm/main.py`](../../examples/shad/c3-kondo-logarithm/main.py) → `figures/c3-kondo-logarithm-fig{1,2,3}.png`
 - [`c4-below-the-kondo-temperature/main.py`](../../examples/shad/c4-below-the-kondo-temperature/main.py) → `figures/c4-below-the-kondo-temperature-fig{1,2,3}.png`
 - [`c5-heavy-bands/main.py`](../../examples/shad/c5-heavy-bands/main.py) → `figures/c5-heavy-bands-fig{1,2,3}.png`
+- [`c6-kondo-against-rkky/main.py`](../../examples/shad/c6-kondo-against-rkky/main.py) → `figures/c6-kondo-against-rkky-fig{1,2,3}.png`
 
-Each runs on its own with `python main.py` (Python 3.11+, NumPy, Matplotlib; a few seconds, chapters 04 and 05 about ten) and computes everything with the Python reference in [`shared/physics/`](../../shared/physics/).
+Each runs on its own with `python main.py` (Python 3.11+, NumPy, Matplotlib; a few seconds, chapters 04 and 05 about ten, chapter 06 under a minute) and computes everything with the Python reference in [`shared/physics/`](../../shared/physics/).
 
 ## License
 
